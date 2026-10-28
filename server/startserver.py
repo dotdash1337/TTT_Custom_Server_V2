@@ -21,7 +21,7 @@ def start(test):
         '+map',
         f"{'ttt_crackhouse' if test else random.choice(maps)}",
         '+sv_setsteamaccount',
-        '85BFBDC8B9CA97217304A337729A25C8'
+        'B0E9B906CD35287DD1B35C2D61D7F28C'
     ]
     cfg = os.path.join(os.getcwd(), "garrysmod/cfg/testmode.cfg")
 
