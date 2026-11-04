@@ -94,7 +94,7 @@ function SWEP:RicochetCallback(bouncenum, attacker, tr, dmginfo)
       return {damage = false, effects = false}
    end
 
-   self.MaxRicochet = 2
+   self.MaxRicochet = 4
 
    if 
       bouncenum >= self.MaxRicochet
