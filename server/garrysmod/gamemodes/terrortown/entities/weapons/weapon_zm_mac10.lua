@@ -16,10 +16,10 @@ SWEP.Kind                = WEAPON_HEAVY
 SWEP.WeaponID            = AMMO_MAC10
 
 SWEP.HeadshotMultiplier = 2
-SWEP.RicochetMulti       = 2
+SWEP.RicochetMulti       = 1.5
 
 DAMAGE = SWEP.Primary.Damage
-SWEP.Primary.Damage      = 10
+SWEP.Primary.Damage      = 9
 SWEP.Primary.Delay       = 0.07
 SWEP.Primary.Cone        = 0.02
 SWEP.Primary.ClipSize    = 30
@@ -94,7 +94,7 @@ function SWEP:RicochetCallback(bouncenum, attacker, tr, dmginfo)
       return {damage = false, effects = false}
    end
 
-   self.MaxRicochet = 4
+   self.MaxRicochet = 3
 
    if 
       bouncenum >= self.MaxRicochet
