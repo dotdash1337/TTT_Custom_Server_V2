@@ -46,11 +46,11 @@ resource.AddFile("models/weapons/v_pist_nesz.vvd")
 resource.AddFile("models/weapons/v_pist_nesz.mdl")
 resource.AddFile("resource/fonts/PressStart2P.ttf")
 
-local COMBO_SHOOT_DELAY = 0.1
-local NO_COMBO_SHOOT_DELAY = 0.6
-local RECOIL_NO_COMBO = 6
-local RECOIL_COMBO = 3
-local COMBO_TIMER_AMT_SEC = 30
+local COMBO_SHOOT_DELAY = 0.4
+local NO_COMBO_SHOOT_DELAY = 0.4
+local RECOIL_NO_COMBO = 1.8
+local RECOIL_COMBO = 1
+local COMBO_TIMER_AMT_SEC = 999
 local EMOTES = {
    ":3",
    ":)",
@@ -73,7 +73,7 @@ if CLIENT then
    SWEP.Slot               = 1
    SWEP.ViewModelFOV       = 75
    SWEP.Icon               = "vgui/ttt/icon_deagle"
-   SWEP.HelpMenuInfo       = "If you get a headshot with your first bullet in the clip: \nGain more accuracy and additional damage on your next shot fired!\nKeep hitting headshots to stack your combo multiplier!\n"
+   SWEP.HelpMenuInfo       = "If you get a headshot with your first bullet in the clip: \nGain more accuracy and additional damage on your next shot fired!\nKeep hitting headshots to stack your combo multiplier!\nReloads when holstered."
 end
 
 SWEP.Base                  = "weapon_tttbase"
@@ -83,9 +83,9 @@ SWEP.ViewModelFlip         = true
 
 SWEP.Primary.Ammo          = "AlyxGun" -- hijack an ammo type we don't use otherwise
 SWEP.Primary.Recoil        = RECOIL_NO_COMBO
-SWEP.Primary.Damage        = 10
+SWEP.Primary.Damage        = 25
 SWEP.Primary.Delay         = NO_COMBO_SHOOT_DELAY
-SWEP.Primary.Cone          = 0
+SWEP.Primary.Cone          = 0.01
 SWEP.Primary.ClipSize      = 7
 SWEP.Primary.ClipMax       = 36
 SWEP.Primary.DefaultClip   = 16
@@ -108,6 +108,27 @@ SWEP.IronSightsAng         = Vector( 2.6, 1.37, 3.5 )
 
 SWEP.EmoteTimer = 0 
 SWEP.CurrentEmote = ":3"
+
+SWEP.AutoLoadTime = 0
+
+hook.Add("Think", "AutoLoadZapper", function()
+   if CLIENT then return end
+   for _, ply in ipairs(player.GetAll()) do
+      if ply:HasWeapon("weapon_ttt_zapper") and ply:GetActiveWeapon():GetClass() != "weapon_ttt_zapper" then
+         zapper = nil
+         for _, wep in ipairs(ply:GetWeapons()) do
+            if wep:GetClass() == "weapon_ttt_zapper" then
+               zapper = wep
+               break
+            end
+         end
+
+         if zapper.AutoLoadTime <= CurTime() then
+            zapper:SetClip1(zapper:GetMaxClip1())
+         end
+      end
+   end
+end)
 
 function SWEP:SetupDataTables()
    self:NetworkVar("Bool", 1, "IsScoped")
@@ -277,7 +298,7 @@ function SWEP:ComboCallback(ply, tr, dmginfo)
       if ((tr.HitGroup != 0) and self:GetComboActive())
       -- this is here because headshots should always do 45 damage at base 
       or tr.HitGroup == HITGROUP_HEAD then
-         dmginfo:SetDamage(45)
+         dmginfo:SetDamage(50)
          if self:GetScreenRandom() == 10 then self:SetScreenRandom(0) end
       else
          if self:GetScreenRandom() != 10 then self:SetScreenRandom(math.random(0, 10)) end
@@ -333,6 +354,7 @@ end
 
 function SWEP:Holster()
    self:ResetCombo()
+   self.AutoLoadTime = CurTime() + 2
    return true
 end
 
@@ -581,85 +603,85 @@ function SWEP:DrawScreenToRT()
       rainbowDiff,
       TEXT_ALIGN_CENTER
    )
-elseif comboScore > scoreThreshold then
-   draw.DrawText(
-   comboScoreStr,
-   "ArcadeMassive",
-   x,
-   y - 250,
-   color_white,
-   TEXT_ALIGN_CENTER
-)
-else
-   draw.DrawText(
-   comboScoreStr,
-   "ArcadeMassive",
-   x,
-   y - 300,
-   rainbow,
-   TEXT_ALIGN_CENTER
-)
-end
-
-if comboScore > scoreThreshold then
-   draw.DrawText(
-   comboTimerStr,
-   "ArcadeSmall",
-   x,
-   y + 180,
-   color_white,
-   TEXT_ALIGN_CENTER
-)
-else
-   draw.DrawText(
-   comboTimerStr,
-   "ArcadeSmall",
-   x,
-   y + 110,
-   color_white,
-   TEXT_ALIGN_CENTER
-)
-end
-elseif comboReady then
-   draw.DrawText(
-   "CHARGED",
-   "ArcadeLarge",
-   x,
-   y - 100,
-   Color(0, 255, 0, 255),
-   TEXT_ALIGN_CENTER
-)
-else
-   if self:GetScreenRandom() == 10 then
+   elseif comboScore > scoreThreshold then
       draw.DrawText(
-      "YOU MISSED\nTHAT ONE\nTRY ANOTHER",
+      comboScoreStr,
+      "ArcadeMassive",
+      x,
+      y - 250,
+      color_white,
+      TEXT_ALIGN_CENTER
+   )
+   else
+      draw.DrawText(
+      comboScoreStr,
+      "ArcadeMassive",
+      x,
+      y - 300,
+      rainbow,
+      TEXT_ALIGN_CENTER
+   )
+   end
+
+   if comboScore > scoreThreshold then
+      draw.DrawText(
+      comboTimerStr,
       "ArcadeSmall",
+      x,
+      y + 180,
+      color_white,
+      TEXT_ALIGN_CENTER
+   )
+   else
+      draw.DrawText(
+      comboTimerStr,
+      "ArcadeSmall",
+      x,
+      y + 110,
+      color_white,
+      TEXT_ALIGN_CENTER
+   )
+   end
+   elseif comboReady then
+      draw.DrawText(
+      "CHARGED",
+      "ArcadeLarge",
+      x,
+      y - 100,
+      Color(0, 255, 0, 255),
+      TEXT_ALIGN_CENTER
+   )
+   else
+      if self:GetScreenRandom() == 10 then
+         draw.DrawText(
+         "YOU MISSED\nTHAT ONE\nTRY ANOTHER",
+         "ArcadeSmall",
+         x,
+         y - 160,
+         Color(255, 0, 0, 255),
+         TEXT_ALIGN_CENTER
+      )
+   else
+      draw.DrawText(
+      "CHARGE\nLOST",
+      "ArcadeLarge",
       x,
       y - 160,
       Color(255, 0, 0, 255),
       TEXT_ALIGN_CENTER
    )
-else
-   draw.DrawText(
-   "CHARGE\nLOST",
-   "ArcadeLarge",
-   x,
-   y - 160,
-   Color(255, 0, 0, 255),
-   TEXT_ALIGN_CENTER
-)
--- draw.DrawText(
---    "CHARGE\nLOST",
---    "ArcadeLarge",
---    x,
---    y - 200,
---    Color(255, 0, 0, 255),
---    TEXT_ALIGN_CENTER
--- )
-end
-end
-cam.End2D()
-render.PopRenderTarget()
+   -- draw.DrawText(
+   --    "CHARGE\nLOST",
+   --    "ArcadeLarge",
+   --    x,
+   --    y - 200,
+   --    Color(255, 0, 0, 255),
+   --    TEXT_ALIGN_CENTER
+   -- )
+   end
+   end
+   cam.End2D()
+   render.PopRenderTarget()
 end
 
 function SWEP:DrawScreen()
