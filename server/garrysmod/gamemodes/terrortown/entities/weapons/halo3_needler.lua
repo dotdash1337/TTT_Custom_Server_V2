@@ -846,7 +846,7 @@ function SWEP:FireNeedle()
 	if SERVER then
 		-- find a player or NPC in a wide cone around the reticle
 		local maxHomingDist = 10000
-		local coneDot = 0.98
+		local coneDot = 0.95
 		local bestScore = 0
 		local targetEnt = nil
 		local steerStrength = 0.13

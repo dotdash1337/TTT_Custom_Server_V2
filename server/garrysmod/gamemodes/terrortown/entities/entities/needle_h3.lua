@@ -80,8 +80,8 @@ function ENT:HandleImpact(ent, hitPos, hitAng)
     if self.FakePredicted then return end
     self.FakePredicted = true
 
-    local EXPLOSION_NUM = 13
-    local NEEDLE_DMG = 3
+    local EXPLOSION_NUM = 9
+    local NEEDLE_DMG = 7
 
     -- did we hit a player/npc?
     if IsValid(ent)
