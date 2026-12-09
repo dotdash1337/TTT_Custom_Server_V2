@@ -755,7 +755,10 @@ function SWEP:PrimaryAttack()
 			if self:GetOwner():IsLineOfSightClear(ply) and ply != self:GetOwner() and ply:Alive() and IsValid(ply) and ply:GetObserverMode() == OBS_MODE_NONE then
 				local headBoneIndex = ply:LookupBone("ValveBiped.Bip01_Head1")
 				local headBoneMatrix = ply:GetBoneMatrix(headBoneIndex)
-	
+				
+         		-- skip invalid bone lookups
+         		if not headBoneMatrix then continue end
+
 				local headBonePos = headBoneMatrix:GetTranslation() -- point vector
 				local eyePos = self:GetOwner():EyePos() -- point vector
 				local eyeAngles = self:GetOwner():EyeAngles():Forward() -- angle vector
