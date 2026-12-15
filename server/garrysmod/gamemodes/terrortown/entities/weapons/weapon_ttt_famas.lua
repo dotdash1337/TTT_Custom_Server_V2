@@ -28,7 +28,7 @@ SWEP.Kind = WEAPON_HEAVY
 SWEP.Primary.DamageBase  = 20
 SWEP.Primary.Damage      = SWEP.Primary.DamageBase
 SWEP.HeadshotMultiplier  = 1.5
-SWEP.Primary.Delay       = 0.24
+SWEP.Primary.Delay       = 0.21
 SWEP.Primary.ConeBase    = 0.03
 SWEP.Primary.Cone        = SWEP.Primary.ConeBase
 SWEP.Primary.ClipSize    = 30
@@ -56,7 +56,7 @@ SWEP.WorldModel = "models/weapons/w_tct_famas.mdl"
 SWEP.IronSightsPos = Vector(-3.342, 0, 0.247)
 SWEP.IronSightsAng = Vector(0.039, 0, 0)
 
-SWEP.BurstDelay = 0.08
+SWEP.BurstDelay = 0.07
 SWEP.BurstDelayTimer = 0
 SWEP.BurstShotAmt = 3
 SWEP.BurstShotsMade = 0

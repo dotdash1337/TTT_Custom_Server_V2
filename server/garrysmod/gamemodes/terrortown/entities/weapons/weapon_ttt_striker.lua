@@ -60,9 +60,9 @@ SWEP.Spawnable = true
 SWEP.Kind = WEAPON_HEAVY
 
 SWEP.Primary.Damage        = 2
-SWEP.Primary.NumShots      = 12
+SWEP.Primary.NumShots      = 16
 SWEP.Primary.Recoil			= 3
-SWEP.Primary.Cone          = 0.115
+SWEP.Primary.Cone          = 0.105
 SWEP.Primary.Delay         = 0.20
 SWEP.Primary.Automatic     = true
 
@@ -283,13 +283,13 @@ end
 -- lucky headshots relatively easily due to the spread.
 function SWEP:GetHeadshotMultiplier(victim, dmginfo)
    local att = dmginfo:GetAttacker()
-   if not IsValid(att) then return 3 end
+   if not IsValid(att) then return 2 end
 
    local dist = victim:GetPos():Distance(att:GetPos())
    local d = math.max(0, dist - 140)
    
-   -- decay from 3.1 to 1 slowly as distance increases
-   return 1 + math.max(0, (2.1 - 0.002 * (d ^ 1.25)))
+   -- decay from 2.1 to 1 slowly as distance increases
+   return 1 + math.max(0, (1.1 - 0.002 * (d ^ 1.25)))
 end
 
 function SWEP:PrimaryAttack(worldsnd)

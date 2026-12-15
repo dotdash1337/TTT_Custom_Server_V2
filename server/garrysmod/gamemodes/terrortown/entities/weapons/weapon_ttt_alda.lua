@@ -173,7 +173,7 @@ SWEP.Primary.KickUp = 0.35 -- This is the maximum upwards recoil (rise)
 SWEP.Primary.KickHorizontal = 0.075
 SWEP.Primary.StaticRecoilFactor = 0.5 --Amount of recoil to directly apply to EyeAngles.  Enter what fraction or percentage (in decimal form) you want.  This is also affected by a convar that defaults to 0.5.
 
-SWEP.CrouchAccuracyMultiplier = 0.75 --Less is more.  Accuracy * 0.5 = Twice as accurate, Accuracy * 0.1 = Ten times as accurate
+SWEP.CrouchAccuracyMultiplier = 0.5 --Less is more.  Accuracy * 0.5 = Twice as accurate, Accuracy * 0.1 = Ten times as accurate
 
 -- Selective Fire Stuff
 
@@ -210,7 +210,7 @@ SWEP.InspectAng = Vector(13.536, 20.951, 13.949)
 SWEP.RunSightsPos = Vector(1.559, 5, -1.13)
 SWEP.RunSightsAng = Vector(-24.535, 23.375, -25.553)
 
-SWEP.SpeedBoost = .75
+SWEP.SpeedBoost = .8
 SWEP.Reloaded = false
 SWEP.SpeedBoostRemoved = false
 SWEP.DamageType            = "Impact"

@@ -33,10 +33,10 @@ SWEP.Base                  = "weapon_tttbase"
 
 SWEP.Kind                  = WEAPON_PISTOL
 
-SWEP.Primary.Recoil        = 1.1
-SWEP.Primary.Damage        = 26
-SWEP.Primary.Delay         = 0.01
-SWEP.Primary.Cone          = 0.025
+SWEP.Primary.Recoil        = 0.9
+SWEP.Primary.Damage        = 30
+SWEP.Primary.Delay         = 0.005
+SWEP.Primary.Cone          = 0.0175
 SWEP.Primary.ClipSize      = 8
 SWEP.Primary.Automatic     = false
 SWEP.ViewModelFlip		   = true
@@ -62,7 +62,7 @@ SWEP.IronSightsPos = Vector(-2.3, 0, 0)
 SWEP.IronSightsAng = Vector(0, 0, 0)
 
 
-SWEP.HeadshotMultiplier    = 1.75
+SWEP.HeadshotMultiplier    = 1.67
 
 function SWEP:Reload()
    if ( self:Clip1() == self.Primary.ClipSize or self:GetOwner():GetAmmoCount( self.Primary.Ammo ) <= 0 ) then return end

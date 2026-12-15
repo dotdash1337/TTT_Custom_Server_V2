@@ -28,13 +28,13 @@ SWEP.AmmoEnt = "item_ammo_smg1_ttt"
 SWEP.Tracer = "AR2Tracer"
 SWEP.Primary.Damage        = 15
 SWEP.Primary.Delay         = 0.10
-SWEP.Primary.Cone          = 0.035
+SWEP.Primary.Cone          = 0.04
 SWEP.Primary.ClipSize      = 30
 SWEP.Primary.ClipMax       = 120
 SWEP.Primary.DefaultClip   = 60
 SWEP.Primary.Automatic     = true
 SWEP.Primary.Ammo          = "AlyxGun"
-SWEP.Primary.Recoil        = 1.4
+SWEP.Primary.Recoil        = 1.9
 SWEP.Primary.Sound         = Sound( "Weapon_UMP45.Single" )
 
 SWEP.AutoSpawnable = true
