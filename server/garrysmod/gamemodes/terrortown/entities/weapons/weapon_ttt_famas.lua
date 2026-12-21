@@ -25,18 +25,18 @@ SWEP.Base = "weapon_tttbase"
 
 SWEP.Kind = WEAPON_HEAVY
 
-SWEP.Primary.DamageBase  = 20
+SWEP.Primary.DamageBase  = 24
 SWEP.Primary.Damage      = SWEP.Primary.DamageBase
 SWEP.HeadshotMultiplier  = 1.5
 SWEP.Primary.Delay       = 0.21
-SWEP.Primary.ConeBase    = 0.03
+SWEP.Primary.ConeBase    = 0.025
 SWEP.Primary.Cone        = SWEP.Primary.ConeBase
 SWEP.Primary.ClipSize    = 30
 SWEP.Primary.ClipMax     = 90
 SWEP.Primary.DefaultClip = 60
 SWEP.Primary.Automatic   = true
 SWEP.Primary.Ammo        = "pistol"
-SWEP.Primary.Recoil      = 1.8
+SWEP.Primary.Recoil      = 1
 SWEP.Primary.Sound       = "weapons/fokku_tc_famas/shot-1.wav"
 SWEP.DamageType          = "Impact"
 SWEP.Icon 					= "vgui/ttt/icon_famas2"
