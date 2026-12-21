@@ -145,7 +145,7 @@ function SWEP:PrimaryAttack()
 	if not self:CanPrimaryAttack() then return end
 
 	if self:Clip1() == self:GetHoldingAces() then
-		damage = damage * 5
+		damage = damage * 2
 		self.Hawkmoon = true
 	end
 		
