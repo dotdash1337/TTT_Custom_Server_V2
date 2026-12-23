@@ -697,15 +697,17 @@ function SWEP:PrimaryAttack()
 	self.Weapon:SetNextPrimaryFire(CurTime()+1/(self.Primary.RPM/60))
 	self.Weapon:EmitSound(Sound("Weapon_Knife.Slash"))
 	self.Weapon:SendWeaponAnim( ACT_VM_DRAW )
-	timer.Simple(0.6, function()
-		if IsValid(self:GetOwner()) and self:GetOwner():Alive() then
-			self:FireRocket()
-			self.Weapon:TakePrimaryAmmo(1)
-			if SERVER then
-				self:Remove()
+	if SERVER then
+		timer.Simple(0.6, function()
+			if IsValid(self:GetOwner()) and self:GetOwner():Alive() then
+				self:FireRocket()
+				self.Weapon:TakePrimaryAmmo(1)
+				if SERVER then
+					self:Remove()
+				end
 			end
-		end
-	end)
+		end)
+	end
 end
 
 function SWEP:FireRocket()

@@ -20,7 +20,7 @@ SWEP.AutoSpawnable         = true
 SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_M249
 
-SWEP.Primary.Damage        = 1
+SWEP.Primary.Damage        = 2
 SWEP.Primary.Delay         = 0.0375
 SWEP.Primary.Cone          = 0.0475
 SWEP.Primary.ClipSize      = 200
@@ -36,13 +36,13 @@ SWEP.DamageType            = "True"
 SWEP.ViewModel             = "models/weapons/v_mach_m249para.mdl"
 SWEP.WorldModel            = "models/weapons/w_mach_m249para.mdl"
 
-SWEP.HeadshotMultiplier    = 4
+SWEP.HeadshotMultiplier    = 2
 
 SWEP.IronSightsPos         = Vector( -4.4, -3, 2 )
 SWEP.IronSightsAng         = Vector(0, 0, 0)
 
-local FixatedDuration = 3
-local FixatedMulti = .5
+local StealDuration = 3
+local StealPercent = .015
 local HitPlayers = {} -- List of players that have been hit, incremented by FixatedMulti to increase damage taken by said player
 local HitTimers = {} -- Contains the last time at which each player was hit, used to reset multiplier if player hasn't been hit in FixatedDuration amount of time
 
@@ -74,7 +74,7 @@ function SWEP:PrimaryAttack(worldsnd)
    owner:ViewPunch( Angle( util.SharedRandom(self:GetClass(),-0.2,-0.1,0) * self.Primary.Recoil, util.SharedRandom(self:GetClass(),-0.1,0.1,1) * self.Primary.Recoil, 0 ) )
 end
 
-hook.Add("ScalePlayerDamage", "FixatedDamageScaling", function(target, hitgroup, dmginfo)
+hook.Add("ScalePlayerDamage", "StealDamageScaling", function(target, hitgroup, dmginfo)
    if
       not IsValid(dmginfo:GetAttacker())
       or not dmginfo:GetAttacker():IsPlayer()
@@ -83,18 +83,17 @@ hook.Add("ScalePlayerDamage", "FixatedDamageScaling", function(target, hitgroup,
       return
    end
 
-   local weapon = dmginfo:GetAttacker():GetActiveWeapon()
-   
+   local weapon = target:GetActiveWeapon()
    if weapon:GetClass() == "weapon_zm_sledge" then
-      if HitPlayers[target] != nil then
-         dmginfo:ScaleDamage(1 + HitPlayers[target])
+      if HitPlayers[dmginfo:GetAttacker()] != nil then
+         dmginfo:ScaleDamage(1 - HitPlayers[dmginfo:GetAttacker()])
       else
          dmginfo:ScaleDamage(1)
       end
    end
 end)
 
-hook.Add("PostEntityTakeDamage", "FixatedTrigger", function(ent, dmginfo, wasDamageTaken)
+hook.Add("PostEntityTakeDamage", "StealTrigger", function(ent, dmginfo, wasDamageTaken)
 	if
 		not IsValid(dmginfo:GetAttacker())
 		or not dmginfo:GetAttacker():IsPlayer()
@@ -118,10 +117,10 @@ hook.Add("PostEntityTakeDamage", "FixatedTrigger", function(ent, dmginfo, wasDam
       end
 
       if HitTimers[ent] == nil then
-         HitTimers[ent] = CurTime() + FixatedDuration
+         HitTimers[ent] = CurTime() + StealDuration
       end
-      HitTimers[ent] = CurTime() + FixatedDuration
-      HitPlayers[ent] = HitPlayers[ent] + FixatedMulti
+      HitTimers[ent] = CurTime() + StealDuration
+      HitPlayers[ent] = HitPlayers[ent] + StealPercent
    end
 end)
 
