@@ -43,6 +43,14 @@ SWEP.IronSightsAng       =  Vector( 0.7, 5.3, 7 )
 
 SWEP.DeploySpeed         = 3
 
+SWEP.resultpos = Vector(0,0,0)
+SWEP.LastShotTime = -100000
+
+function SWEP:SetupDataTables()
+	self:NetworkVar("Vector", 0, "HitPos")
+	self:NetworkVar("Float", 1, "ShotTime")
+end
+
 function SWEP:ShootBullet( dmg, recoil, numbul, cone )
 
    self:SendWeaponAnim(self.PrimaryAnim)
@@ -99,13 +107,24 @@ function SWEP:RicochetCallback(bouncenum, attacker, tr, dmginfo)
    if 
       bouncenum >= self.MaxRicochet
       or tr.HitSky
-      or (IsValid(tr.Entity) and tr.Entity:IsPlayer())
    then
       return {damage = true, effects = true}
    end
-
-   -- Bounce vector
-   if SERVER then
+   
+   if (IsValid(tr.Entity) and tr.Entity:IsPlayer()) then 
+      if bouncenum > 0 then
+         if tr.Entity:IsPlayer() then
+            if tr.Entity:IsBot() then
+               self.resultpos = tr.HitPos
+               self:SetHitPos(self.resultpos)
+               self.LastShotTime = CurTime()
+               self:SetShotTime(self.LastShotTime)
+               self:SetClip1(self:Clip1()+5)
+               return {damage = true, effects = true}
+            end
+         end
+      end
+   else
       local DotProduct = tr.HitNormal:Dot(tr.Normal * -1)
       local dir = ((2 * tr.HitNormal * DotProduct) + tr.Normal)
       
@@ -146,3 +165,24 @@ function SWEP:RicochetCallback(bouncenum, attacker, tr, dmginfo)
       return {damage = true, effects = true}
    end
 end
+
+function SWEP:Think()
+   self:CalcViewModel()
+   self.resultpos = self:GetHitPos()
+   self.LastShotTime = self:GetShotTime()
+end
+
+hook.Add("PreDrawEffects", "Mac10Hitmarker", function(ply)
+	if CLIENT then
+		if !IsValid(LocalPlayer():GetActiveWeapon()) or !IsValid(LocalPlayer()) then
+			return
+		end
+		if LocalPlayer():GetActiveWeapon():GetClass() != "weapon_zm_mac10" then
+			return
+		end
+		local weapon = LocalPlayer():GetActiveWeapon()
+
+		render.SetMaterial(Material("sprites/light_ignorez"))
+		render.DrawSprite(weapon.resultpos, 20, 20, Color(255, 0, 0, 255*math.max(0, 3 - (CurTime() - weapon.LastShotTime))))
+	end
+end)

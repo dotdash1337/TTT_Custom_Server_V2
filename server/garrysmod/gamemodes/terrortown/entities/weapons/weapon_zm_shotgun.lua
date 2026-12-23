@@ -31,7 +31,8 @@ SWEP.Primary.DefaultClip   = 16
 SWEP.Primary.Automatic     = true
 SWEP.Primary.NumShots      = 10
 SWEP.Primary.Sound         = Sound( "Weapon_XM1014.Single" )
-SWEP.Primary.Recoil        = 12
+SWEP.Primary.Recoil        = 6
+SWEP.SavedRecoil        = 6
 SWEP.SavedPrimaryCone = 0.17
 
 --Absolute minimum value the cone can reach
@@ -201,12 +202,14 @@ function SWEP:Think()
             --adds very light amount of screen shake while charging (specifically after button has been held for a while, to prevent spam click having insane screen shake)
             --i would like to make only the viewmodel shake but this is a temporary solution for vfx
             if self.Primary.Cone < 0.1 then
-               --self:StartLoopingSound("Weapon_MegaPhysCannon.HoldSound")
-               --self.Soundid = self:StartLoopingSound("Weapon_MegaPhysCannon.HoldSound")
+               self:StartLoopingSound("Weapon_MegaPhysCannon.HoldSound")
+               self.Soundid = self:StartLoopingSound("Weapon_MegaPhysCannon.HoldSound")
+               self.Primary.Recoil = 13.5
                util.ScreenShake( Vector(0, 0, 0), 0.015, 0.015, 0.015, 5000 )
             end
          elseif self:GetOwner():KeyReleased(IN_ATTACK) and self.Fired == false then
             self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
+            print(self.Primary.Recoil)
             self.Charging = false
             self:PrimaryAttack()
 
@@ -214,6 +217,7 @@ function SWEP:Think()
             self.CurrentCharge = 0
             if SERVER then
                self:SetChargeValue(0.17)
+               self.Primary.Recoil = self.SavedRecoil
             end
             self.Primary.Cone = self.SavedPrimaryCone
          end
@@ -236,7 +240,7 @@ function SWEP:PrimaryAttack()
 
    if self.Charging then return end
    
-   --self:StopLoopingSound(self.Soundid)
+   self:StopLoopingSound(self.Soundid)
 
    if self.Primary.Cone < 0.025 then
       self.Primary.Sound = Sound("weapons/slug.wav")
@@ -270,7 +274,7 @@ function SWEP:SecondaryAttack()
 end
 
 function SWEP:Holster()
-   --self:StopLoopingSound(self.Soundid)
+   self:StopLoopingSound(self.Soundid)
    self.Charging = false
    self.CurrentCharge = 0
    if SERVER then
@@ -281,8 +285,8 @@ function SWEP:Holster()
 end
 
 function SWEP:PreDrop()
-   --self:StopLoopingSound(self.Soundid)
-   --self:StopLoopingSound(self.Soundid)
+   self:StopLoopingSound(self.Soundid)
+   self:StopLoopingSound(self.Soundid)
    self.Charging = false
    self.CurrentCharge = 0
    if SERVER then

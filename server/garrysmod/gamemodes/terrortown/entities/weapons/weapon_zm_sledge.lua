@@ -21,14 +21,14 @@ SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_M249
 
 SWEP.Primary.Damage        = 2
-SWEP.Primary.Delay         = 0.0375
+SWEP.Primary.Delay         = 0.0275
 SWEP.Primary.Cone          = 0.0475
 SWEP.Primary.ClipSize      = 200
 SWEP.Primary.ClipMax       = 600
 SWEP.Primary.DefaultClip   = 400
 SWEP.Primary.Automatic     = true
 SWEP.Primary.Ammo          = "smg1"
-SWEP.Primary.Recoil        = 0.9
+SWEP.Primary.Recoil        = 0.6
 SWEP.Primary.Sound         = Sound("Weapon_m249.Single")
 SWEP.AmmoEnt             = "item_ammo_smg1_ttt"
 SWEP.DamageType            = "True"
@@ -83,10 +83,21 @@ hook.Add("ScalePlayerDamage", "StealDamageScaling", function(target, hitgroup, d
       return
    end
 
-   local weapon = target:GetActiveWeapon()
-   if weapon:GetClass() == "weapon_zm_sledge" then
+   local targetweapon = target:GetActiveWeapon()
+   local attackerweapon = dmginfo:GetAttacker():GetActiveWeapon()
+
+   --victim damage calc
+   if targetweapon:GetClass() == "weapon_zm_sledge" then
       if HitPlayers[dmginfo:GetAttacker()] != nil then
          dmginfo:ScaleDamage(1 - HitPlayers[dmginfo:GetAttacker()])
+      else
+         dmginfo:ScaleDamage(1)
+      end
+   end
+   --attacker damage calc
+   if attackerweapon:GetClass() == "weapon_zm_sledge" then
+      if HitPlayers[dmginfo:GetAttacker()] != nil then
+         dmginfo:ScaleDamage(1 + HitPlayers[dmginfo:GetAttacker()])
       else
          dmginfo:ScaleDamage(1)
       end
@@ -106,21 +117,36 @@ hook.Add("PostEntityTakeDamage", "StealTrigger", function(ent, dmginfo, wasDamag
 	end
  
 	local weapon = dmginfo:GetAttacker():GetActiveWeapon()
+   local attacker = dmginfo:GetAttacker()
 
 	if weapon:GetClass() == "weapon_zm_sledge" then
       if !IsValid(ent) or !ent:IsPlayer() then
          return
       end
 
+      --checks for decreasing damage of player hit by HUGE
       if HitPlayers[ent] == nil then
          HitPlayers[ent] = 0
       end
-
       if HitTimers[ent] == nil then
          HitTimers[ent] = CurTime() + StealDuration
       end
+
+      --checks for increasing damage of player using HUGE
+      if HitPlayers[attacker] == nil then
+         HitPlayers[attacker] = 0
+      end
+      if HitTimers[attacker] == nil then
+         HitTimers[attacker] = CurTime() + StealDuration
+      end
+
+      --timer and dmg multiplier for victim
       HitTimers[ent] = CurTime() + StealDuration
       HitPlayers[ent] = HitPlayers[ent] + StealPercent
+
+      --timer and dmg multiplier for attacker
+      HitTimers[attacker] = CurTime() + StealDuration
+      HitPlayers[attacker] = HitPlayers[attacker] + StealPercent * 2
    end
 end)
 
